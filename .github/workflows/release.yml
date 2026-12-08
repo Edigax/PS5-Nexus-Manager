@@ -1,0 +1,65 @@
+name: Release PS5 Nexus Manager
+
+on:
+  push:
+    tags:
+      - 'ps5-nexus-manager-v*'
+  workflow_dispatch:
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Extract Version
+        id: version
+        run: |
+          VERSION=$(grep '#define MENU_VERSION' include/pldmgr.h | awk '{print $3}' | tr -d '"' | tr -d '\r')
+          if [ -z "$VERSION" ]; then
+            echo "Error: Could not find MENU_VERSION in include/pldmgr.h"
+            exit 1
+          fi
+          echo "tag=ps5-nexus-manager-v${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Build PS5 Nexus Manager
+        run: |
+          chmod +x build_release.sh
+          ./build_release.sh
+
+      - name: Create or Update Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          VERSION="${{ steps.version.outputs.version }}"
+          ELF="ps5-nexus-manager-v${VERSION}.elf"
+          sha256sum "$ELF" > sha256sums.txt
+          NOTES="PS5 Nexus Manager v${VERSION} — Flat Indigo UI wired to PS5-Nexus-Mirrors."
+
+          for OLD_REL in $(gh release list --json tagName -q '.[].tagName'); do
+            if [ "$OLD_REL" != "$TAG" ]; then
+              gh release delete "$OLD_REL" --yes --cleanup-tag || true
+            fi
+          done
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes "$NOTES"
+            gh release upload "$TAG" "$ELF" sha256sums.txt --clobber
+          else
+            gh release create "$TAG" --title "$TAG" --notes "$NOTES" "$ELF" sha256sums.txt
+          fi
