@@ -1,5 +1,5 @@
 import { compareVersions, slug } from './versions.js';
-import { isSystemPayload } from './helpers.js';
+import { isSystemPayload } from './payloadIdentity.js';
 
 export const OFFICIAL_REPOSITORY_URL = 'https://raw.githubusercontent.com/Edigax/PS5-Nexus-Mirrors/main/payloads_v2.json';
 export const LEGACY_OFFICIAL_REPOSITORY_URL = 'https://raw.githubusercontent.com/Edigax/PS5-Nexus-Mirrors/main/payloads.json';
@@ -10,10 +10,11 @@ export function isOfficialRepoUrl(url) {
 }
 
 export function isOfficialSource(sourceName, sourceUrl) {
-  if (sourceUrl && isOfficialRepoUrl(sourceUrl)) return true;
+  // When a URL is supplied, a friendly name must not override its identity.
+  if (sourceUrl) return isOfficialRepoUrl(sourceUrl);
   if (!sourceName || typeof sourceName !== 'string') return false;
-  const s = sourceName.trim().toLowerCase();
-  return s === 'official repository' || isOfficialRepoUrl(s);
+  const name = sourceName.trim();
+  return name.toLowerCase() === 'official repository' || isOfficialRepoUrl(name);
 }
 
 export function isOfficialSelfUpdate(payload, srcUrl) {
@@ -114,15 +115,8 @@ export function resolveSourceDisplayName(slot, sources = []) {
     }
   }
 
-  // 3. Known official repo URL fallback
-  const lowerSlotUrl = normSlotUrl.toLowerCase();
-  if (
-    lowerSlotUrl.includes('ps5-nexus-mirrors') ||
-    lowerSlotUrl.includes('ps5-payloads-mirror') ||
-    lowerSlotUrl.includes('ps5-payloads.pages.dev')
-  ) {
-    return 'Official Repository';
-  }
+  // 3. Only the exact configured Nexus feed URLs receive this fallback label.
+  if (isOfficialRepoUrl(normSlotUrl)) return 'Official Repository';
 
   // 4. Extract clean repo name from URL
   const rawUrl = slot.source_url || (typeof slot.source_name === 'string' && slot.source_name.startsWith('http') ? slot.source_name : '');

@@ -318,3 +318,19 @@ test('pinUpdatesFirst moves updates to the front and keeps relative order', () =
   assert.deepEqual(pinUpdatesFirst([]), []);
   assert.deepEqual(pinUpdatesFirst(), []);
 });
+
+
+test('official source recognition uses the URL rather than a misleading name', () => {
+  const official = 'https://raw.githubusercontent.com/Edigax/PS5-Nexus-Mirrors/main/payloads_v2.json';
+  assert.equal(isOfficialSource(official), true);
+  assert.equal(isOfficialSource('Official Repository', 'https://example.com/payloads.json'), false);
+  for (const url of [
+    'https://example.com/ps5-nexus-mirrors/payloads.json',
+    'https://raw.githubusercontent.com/SomeoneElse/PS5-Nexus-Mirrors/main/payloads_v2.json',
+    'https://example.com/?repo=ps5-payloads-mirror',
+    official + '?different=1',
+  ]) {
+    assert.equal(isOfficialSource(null, url), false);
+    assert.notEqual(resolveSourceDisplayName({ source_url: url }), 'Official Repository');
+  }
+});

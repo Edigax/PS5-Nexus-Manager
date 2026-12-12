@@ -45,25 +45,7 @@ export const parsePayloadName = (path) => {
   };
 };
 
-export const isSystemPayload = (filename) => {
-  if (!filename || typeof filename !== 'string') return false;
-  const name = filename.split('/').pop().toLowerCase();
-  return (
-    name.startsWith('ps5-nexus-manager') ||
-    name.includes('ps5_nexus_manager') ||
-    name.includes('ps5 nexus manager') ||
-    name.startsWith('nexus-manager') ||
-    name.includes('nexus_manager') ||
-    name.includes('nexus manager') ||
-    name.includes('nexusmanager') ||
-    name.startsWith('pldmgr') ||
-    name.includes('payload-manager') ||
-    name.includes('payload_manager') ||
-    name.includes('payload manager') ||
-    name.includes('payloadmanager') ||
-    name === 'pldmgr'
-  );
-};
+export { isSystemPayload } from './payloadIdentity.js';
 
 export const formatVersionTag = (version, maxLen = 8) => {
   if (!version || typeof version !== 'string') return '';

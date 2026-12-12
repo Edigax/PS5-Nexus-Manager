@@ -1,0 +1,79 @@
+name: Release PS5 Nexus Manager
+
+on:
+  push:
+    tags:
+      - 'ps5-nexus-manager-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexus-manager-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+    permissions:
+      contents: read
+
+  build-and-release:
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Check version and refuse to overwrite a published release
+        id: version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n 's/^#define MENU_VERSION "\([^"]*\)"/\1/p' include/pldmgr.h)
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid MENU_VERSION"; exit 1; }
+          TAG="ps5-nexus-manager-v${VERSION}"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "$TAG" ]]; then
+            echo "Tag must match MENU_VERSION: $TAG"; exit 1
+          fi
+          # API failures stop the job rather than being mistaken for a missing release.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' > "$RUNNER_TEMP/manager-releases.txt"
+          if grep -Fxq "$TAG" "$RUNNER_TEMP/manager-releases.txt"; then
+            echo "Release $TAG already exists. Increase MENU_VERSION; existing releases are never overwritten."; exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            test "$(git rev-list -n 1 "$TAG")" = "$GITHUB_SHA" || { echo "Existing tag points to another commit"; exit 1; }
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build PS5 Nexus Manager
+        run: bash ./build_release.sh
+
+      - name: Publish new release without deleting previous releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          ELF="ps5-nexus-manager-v${VERSION}.elf"
+          test -s "$ELF"
+          sha256sum "$ELF" > sha256sums.txt
+          gh release create "$TAG" "$ELF" sha256sums.txt \
+            --target "$GITHUB_SHA" --title "$TAG" \
+            --notes "PS5 Nexus Manager v${VERSION}: consistent Manager filename recognition, exact official-feed matching, and test-gated releases. Existing Nexus design unchanged. See UPDATE-NOTES.md for validation limits."

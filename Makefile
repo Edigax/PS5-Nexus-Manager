@@ -84,7 +84,7 @@ test: test-host test-frontend
 .PHONY: frontend-build
 frontend-build:
 	@echo "Building frontend..."
-	cd frontend && npm install && npm run build
+	cd frontend && npm ci && npm run build
 	@VERSION=$$(grep '#define MENU_VERSION' include/pldmgr.h | awk '{print $$3}' | tr -d '"'); \
 	COMMIT=$$(git rev-parse --short HEAD 2>/dev/null || echo "unknown"); \
 	git diff --quiet || COMMIT="DEV"; \
