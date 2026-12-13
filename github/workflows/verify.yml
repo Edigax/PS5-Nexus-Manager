@@ -3,8 +3,8 @@ name: Verify
 on:
   push:
   pull_request:
-  workflow_call:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -47,6 +47,9 @@ jobs:
       - name: Check mock server method/origin contract
         run: node tests/run_mock_security_tests.mjs
 
-      - name: Run existing browser interaction tests
-        run: npm run test:browser
-        working-directory: frontend
+      - name: Run existing browser regression tests
+        run: |
+          CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_BIN"
+          export CHROME_BIN
+          npm run test:browser --prefix frontend

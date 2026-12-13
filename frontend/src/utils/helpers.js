@@ -45,7 +45,16 @@ export const parsePayloadName = (path) => {
   };
 };
 
-export { isSystemPayload } from './payloadIdentity.js';
+export const isSystemPayload = (filename) => {
+  if (!filename || typeof filename !== 'string') return false;
+  const name = filename.split('/').pop().toLowerCase();
+  // Match the native is_pldmgr_name prefix rules, not substrings in other names.
+  return [
+    'ps5-nexus-manager', 'ps5_nexus_manager', 'ps5 nexus manager',
+    'nexus-manager', 'nexus_manager', 'nexus manager', 'nexusmanager',
+    'pldmgr', 'payload-manager', 'payload_manager', 'payload manager', 'payloadmanager',
+  ].some((prefix) => name.startsWith(prefix));
+};
 
 export const formatVersionTag = (version, maxLen = 8) => {
   if (!version || typeof version !== 'string') return '';

@@ -320,17 +320,27 @@ test('pinUpdatesFirst moves updates to the front and keeps relative order', () =
 });
 
 
-test('official source recognition uses the URL rather than a misleading name', () => {
-  const official = 'https://raw.githubusercontent.com/Edigax/PS5-Nexus-Mirrors/main/payloads_v2.json';
-  assert.equal(isOfficialSource(official), true);
-  assert.equal(isOfficialSource('Official Repository', 'https://example.com/payloads.json'), false);
-  for (const url of [
-    'https://example.com/ps5-nexus-mirrors/payloads.json',
-    'https://raw.githubusercontent.com/SomeoneElse/PS5-Nexus-Mirrors/main/payloads_v2.json',
-    'https://example.com/?repo=ps5-payloads-mirror',
-    official + '?different=1',
-  ]) {
-    assert.equal(isOfficialSource(null, url), false);
-    assert.notEqual(resolveSourceDisplayName({ source_url: url }), 'Official Repository');
+test('automatic official labels require exact Nexus catalog URLs', () => {
+  const base = 'https://raw.githubusercontent.com/Edigax/PS5-Nexus-Mirrors/main/';
+  for (const file of ['payloads.json', 'payloads_v2.json']) {
+    assert.equal(resolveSourceDisplayName({ source_url: base + file + '/' }), 'Official Repository');
   }
+  for (const source_url of [
+    'https://example.com/ps5-nexus-mirrors/payloads.json',
+    'https://raw.githubusercontent.com/other/PS5-Nexus-Mirrors/main/payloads.json',
+    base + 'payloads_v2.json?custom=1',
+    base + 'payloads_v2.json.evil',
+    'https://ps5-payloads.pages.dev.evil.example/payloads.json',
+    'https://itsplk.github.io/ps5-payloads-mirror/payloads.json',
+  ]) {
+    assert.notEqual(resolveSourceDisplayName({ source_url }), 'Official Repository', source_url);
+  }
+});
+
+
+test('official source URLs supplied as names retain case-sensitive paths', () => {
+  const url = 'https://raw.githubusercontent.com/Edigax/PS5-Nexus-Mirrors/main/payloads_v2.json';
+  assert.equal(isOfficialSource(url), true);
+  assert.equal(isOfficialSource(`  ${url}/  `), true);
+  assert.equal(isOfficialSource(url + '.evil'), false);
 });

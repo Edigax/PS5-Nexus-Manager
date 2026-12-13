@@ -149,3 +149,18 @@ test('repository visibility admits only the official self-update and retains sys
   assert.equal(isRepositoryPayloadVisible({ id: 'tool', filename: 'payload-manager.elf' }, OFFICIAL_REPOSITORY_URL), false);
   assert.equal(isSystemPayload(payload.filename), true);
 });
+
+
+test('Nexus Manager aliases follow native basename-prefix recognition', () => {
+  for (const prefix of [
+    'ps5-nexus-manager', 'ps5_nexus_manager', 'ps5 nexus manager',
+    'nexus-manager', 'nexus_manager', 'nexus manager', 'nexusmanager',
+    'pldmgr', 'payload-manager', 'payload_manager', 'payload manager', 'payloadmanager',
+  ]) {
+    assert.equal(isSystemPayload(prefix), true, prefix);
+    assert.equal(isSystemPayload(`/data/pldmgr/${prefix.toUpperCase()}-v1.0.1.elf`), true, prefix);
+    assert.equal(isSystemPayload(`other-${prefix}.elf`), false, prefix);
+    assert.equal(isSystemPayload(`/data/${prefix}/ordinary.elf`), false, prefix);
+  }
+  assert.equal(isSystemPayload(123), false);
+});
