@@ -141,6 +141,18 @@ try {
     assert.equal(writes.length, 0, 'StrictMode initial cleanup saved defaults')
     const click = (title, index = 0) => evaluate(`Array.from(document.querySelectorAll('button[title=${JSON.stringify(title)}]')).filter(b => b.offsetParent !== null)[${index}].click()`)
     const clickText = text => evaluate(`Array.from(document.querySelectorAll('button')).find(b => b.offsetParent !== null && b.textContent.trim() === ${JSON.stringify(text)}).click()`)
+    // Labels vary by locale and by the fixture's fallback translations.
+    // Target the route, and wait for a visible enabled control before clicking.
+    const clickNavigation = async route => {
+      const selector = `button[data-nav-route="${route}"]`
+      await eventually(() => evaluate(`(() => {
+        const button = Array.from(document.querySelectorAll(${JSON.stringify(selector)}))
+          .find(node => node.offsetParent !== null && !node.disabled)
+        if (!button) return false
+        button.click()
+        return true
+      })()`), `Navigation control did not become available: ${route}`)
+    }
     const releaseSave = (status = 200) => {
       assert.equal(pendingSaves.length, 1, 'only one normal save may be in flight')
       const { update, res } = pendingSaves.shift()
@@ -402,9 +414,9 @@ try {
       assert.equal(pendingSaves[0].update.FAVORITES, 'local/kept-a,local/next,local/kept-b', 'move also toggled the favorite')
       releaseSave(); await wait(50)
       holdAppConfig = true
-      await clickText('Autoload')
+      await clickNavigation('autoload')
       await eventually(() => pendingAppConfigs.length > 0, 'delayed App config fetch did not start')
-      await clickText('Dashboard')
+      await clickNavigation('dashboard')
       await eventually(() => evaluate(`document.body.textContent.toLowerCase().includes('next')`), 'dashboard did not return')
       if (!(await evaluate(`Array.from(document.querySelectorAll('button[title="Edit Favorites"]')).some(b => b.className.includes('bg-yellow-400'))`))) await click('Edit Favorites')
       await clickCard('B')
@@ -418,7 +430,7 @@ try {
       // Dashboard-only icon setting persists through navigation and keeps the card dimensions.
       const cardMetrics = () => evaluate(`(() => {const card=${nextCard}, r=card.getBoundingClientRect();return {width:r.width,height:r.height,text:card.querySelector('button .flex-col').getBoundingClientRect().width}})()`)
       const withIcons = await cardMetrics()
-      await clickText('Settings')
+      await clickNavigation('settings')
       await eventually(() => evaluate(`!!document.querySelector('button[role="switch"][aria-label="Dashboard Payload Icons"]')`), 'icon setting was not shown')
       assert.equal(await evaluate(`document.querySelector('button[role="switch"]').getAttribute('aria-checked')`), 'true')
       const returnSwitch = `document.querySelector('button[role="switch"][aria-label="Return After Autoload"]')`
@@ -437,7 +449,7 @@ try {
       await eventually(() => stored.AUTOLOAD_RETURN_HOME === false, 'return-home setting did not turn off')
       await evaluate(`document.querySelector('button[role="switch"][aria-label="Dashboard Payload Icons"]').click()`)
       await eventually(() => stored.SHOW_DASHBOARD_ICONS === false, 'icon setting did not save')
-      await clickText('Dashboard')
+      await clickNavigation('dashboard')
       await eventually(() => evaluate(`Boolean(${nextCard})`), 'Next dashboard card did not return after Settings')
       await eventually(() => evaluate(`document.querySelectorAll('[data-payload-card] .lucide-package, [data-payload-card] img').length === 0`), 'dashboard icons stayed visible')
       const withoutIcons = await cardMetrics()
@@ -446,7 +458,7 @@ try {
       assert.ok(withoutIcons.text > withIcons.text + 40, 'hiding icons did not free text space')
 
       // Actual App details: wide README content stays inside its own scrollers; removal uses the installed slot.
-      await clickText('Get Payloads')
+      await clickNavigation('storage')
       await eventually(() => evaluate(`!!document.querySelector('#cloud-repository')`), 'repository did not open')
       await eventually(() => evaluate(`document.querySelector('#cloud-repository img')?.naturalWidth > 0`), 'dashboard preference hid repository icons')
       for (const width of [320, 390, 768]) {

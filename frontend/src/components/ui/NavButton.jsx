@@ -1,11 +1,12 @@
 import React from 'react'
 import { cn, isPS5 } from '../../utils/helpers'
 
-const NavButton = ({ active, onClick, icon: _Icon, label, mobileLabel, className, sidebar, sidebarExpanded, showSeparator, isDonate }) => {
+const NavButton = ({ route, active, onClick, icon: _Icon, label, mobileLabel, className, sidebar, sidebarExpanded, showSeparator, isDonate }) => {
   return (
     <div className="flex items-center flex-1 md:flex-none min-w-max">
       {showSeparator && <div className="w-px h-6 bg-[#3f488f]/40 md:hidden" />}
       <button
+        data-nav-route={route}
         onClick={onClick}
         className={cn(
           "flex items-center border group relative outline-none",
