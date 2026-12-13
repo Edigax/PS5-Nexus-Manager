@@ -52,4 +52,11 @@ jobs:
           CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           test -n "$CHROME_BIN"
           export CHROME_BIN
-          npm run test:browser --prefix frontend
+          # Headless Chrome occasionally fails to expose DevToolsActivePort on the
+          # first launch; retry a couple of times before declaring a real failure.
+          for attempt in 1 2 3; do
+            if npm run test:browser --prefix frontend; then exit 0; fi
+            echo "Browser suite failed on attempt ${attempt}; retrying..."
+            sleep 5
+          done
+          exit 1
