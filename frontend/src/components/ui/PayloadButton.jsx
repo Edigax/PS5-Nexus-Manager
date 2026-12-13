@@ -53,6 +53,7 @@ const PayloadButton = ({
 
   return (
     <div
+      data-payload-card=""
       className={cn(
         "group bg-ps-card rounded-ps-xl flex flex-col justify-center border text-left relative min-h-[78px]",
         isManageMode ? "border-red-500/40 hover:border-red-500 hover:bg-red-500/10" : "border-ps-border hover:border-ps-blue hover:bg-[#0d253a]",

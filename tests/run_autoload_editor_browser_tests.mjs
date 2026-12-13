@@ -372,9 +372,10 @@ try {
       try { await eventually(() => evaluate(`document.body.textContent.toLowerCase().includes('next')`), 'App payloads did not load') }
       catch (error) { throw new Error(error.message + ': ' + JSON.stringify({ requests, page: await evaluate(`({text:document.body.textContent,errors:window.__unhandledErrors})`) })) }
       await click('Edit Favorites')
-      const clickCard = name => evaluate(`Array.from(document.querySelectorAll('.glass-card > button')).find(b => b.textContent.toLowerCase().includes(${JSON.stringify(name.toLowerCase())})).click()`)
+      const clickCard = name => evaluate(`Array.from(document.querySelectorAll('[data-payload-card] > button')).find(b => b.textContent.toLowerCase().includes(${JSON.stringify(name.toLowerCase())})).click()`)
       // The launch/toggle button must cover the visual card padding on every side.
-      const nextCard = `Array.from(document.querySelectorAll('.glass-card')).find(card => card.querySelector('button')?.textContent.toLowerCase().includes('next'))`
+      const nextCard = `Array.from(document.querySelectorAll('[data-payload-card]')).find(card => card.querySelector('button')?.textContent.toLowerCase().includes('next'))`
+      await eventually(() => evaluate(`Boolean(${nextCard})`), 'Next dashboard card did not render')
       let box = await evaluate(`(() => {const r=${nextCard}.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()`)
       await rpc('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x + box.width / 2, y: box.y + box.height / 2 }, sessionId)
       await wait(300)
@@ -396,7 +397,7 @@ try {
       assert.equal(pendingSaves[0].update.FAVORITES, 'local/next,local/kept-a,local/kept-b')
       releaseSave(); await wait(50)
       assert.equal(await evaluate(`document.querySelector('button button') === null`), true, 'payload controls are nested buttons')
-      await evaluate(`Array.from(document.querySelectorAll('.glass-card')).find(card => card.querySelector('button')?.textContent.toLowerCase().includes('next')).querySelector('button[aria-label="Move Right"]').click()`)
+      await evaluate(`Array.from(document.querySelectorAll('[data-payload-card]')).find(card => card.querySelector('button')?.textContent.toLowerCase().includes('next')).querySelector('button[aria-label="Move Right"]').click()`)
       await eventually(() => pendingSaves.length === 1, 'favorite move did not save')
       assert.equal(pendingSaves[0].update.FAVORITES, 'local/kept-a,local/next,local/kept-b', 'move also toggled the favorite')
       releaseSave(); await wait(50)
@@ -437,7 +438,8 @@ try {
       await evaluate(`document.querySelector('button[role="switch"][aria-label="Dashboard Payload Icons"]').click()`)
       await eventually(() => stored.SHOW_DASHBOARD_ICONS === false, 'icon setting did not save')
       await clickText('Dashboard')
-      await eventually(() => evaluate(`document.querySelectorAll('.glass-card .lucide-package, .glass-card img').length === 0`), 'dashboard icons stayed visible')
+      await eventually(() => evaluate(`Boolean(${nextCard})`), 'Next dashboard card did not return after Settings')
+      await eventually(() => evaluate(`document.querySelectorAll('[data-payload-card] .lucide-package, [data-payload-card] img').length === 0`), 'dashboard icons stayed visible')
       const withoutIcons = await cardMetrics()
       assert.equal(withoutIcons.width, withIcons.width)
       assert.equal(withoutIcons.height, withIcons.height)
