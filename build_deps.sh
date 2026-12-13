@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Unified dependency build script for PS5 Payload SDK inside Docker
-set -e
+set -euo pipefail
+
+export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
 
 export PATH="/opt/ps5-payload-sdk/bin:$PATH"
 
 TEMPDIR=$(mktemp -d)
 trap 'rm -rf -- "$TEMPDIR"' EXIT
 
-cd $TEMPDIR
+cd "$TEMPDIR"
 
 # Common compiler tools mapped to SDK wrappers
 export CC=prospero-clang
@@ -22,27 +24,29 @@ tar xf libmicrohttpd.tar.gz
 cd libmicrohttpd-1.0.1
 ./configure --host=x86_64-pc-freebsd12 \
             --disable-shared --enable-static \
-            --disable-curl --disable-examples \
+            --disable-curl --disable-examples --disable-https \
             --prefix=/opt/ps5-payload-sdk/target
 make -j$(nproc)
 make install
 
-cd $TEMPDIR
+cd "$TEMPDIR"
 
 echo "=== 2. Building mbedTLS 3.6.0 ==="
-wget -O mbedtls.tar.gz https://github.com/Mbed-TLS/mbedtls/archive/refs/tags/v3.6.0.tar.gz
-tar xf mbedtls.tar.gz
-cd mbedtls-*
+# GitHub's generated source archive does not include Git submodules.
+# Fetch the same version together with its framework build prerequisites.
+git clone --depth 1 --branch v3.6.0 https://github.com/Mbed-TLS/mbedtls.git mbedtls
+git -C mbedtls submodule update --init --recursive
+cd mbedtls
 make CC=prospero-clang AR=prospero-ar RANLIB=prospero-ranlib CFLAGS="-Os" lib -j$(nproc)
 mkdir -p /opt/ps5-payload-sdk/target/include
 cp -r include/mbedtls include/psa /opt/ps5-payload-sdk/target/include/
 mkdir -p /opt/ps5-payload-sdk/target/lib
 cp library/libmbedtls.a library/libmbedx509.a library/libmbedcrypto.a /opt/ps5-payload-sdk/target/lib/
 
-cd $TEMPDIR
+cd "$TEMPDIR"
 
 echo "=== 3. Building libcurl 8.18.0 ==="
-wget -O curl.tar.xz https://curl.haxx.se/download/curl-8.18.0.tar.xz
+wget -O curl.tar.xz https://curl.se/download/curl-8.18.0.tar.xz
 tar xf curl.tar.xz
 cd curl-8.18.0
 sed -i 's|define USE_XATTR| |g' src/tool_xattr.h

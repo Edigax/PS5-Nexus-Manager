@@ -4,14 +4,18 @@ FROM ubuntu:24.04
 # Install dependencies
 # Clang 18 and LLD 18 are required by the SDK
 RUN apt-get update && apt-get install -y \
+    ca-certificates \
     git \
     cmake \
     ninja-build \
     clang-18 \
     lld-18 \
+    llvm-18 \
     make \
     python3 \
     python3-pyelftools \
+    python3-jinja2 \
+    python3-jsonschema \
     wget \
     xz-utils \
     pkg-config \
@@ -34,11 +38,13 @@ RUN git clone https://github.com/ps5-payload-dev/sdk.git ps5-payload-sdk-source
 WORKDIR /opt/ps5-payload-sdk-source
 RUN make DESTDIR=/opt/ps5-payload-sdk install
 
-# Build dependencies for PS5 using the SDK (libmicrohttpd, OpenSSL, libcurl)
+# Make the SDK available to dependency compiler wrappers, not just later runs.
+ENV PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+ENV PATH="/opt/ps5-payload-sdk/bin:${PATH}"
+
+# Build dependencies for PS5 using the SDK (libmicrohttpd, mbedTLS, libcurl)
 WORKDIR /opt
 COPY build_deps.sh /opt/build_deps.sh
 RUN bash /opt/build_deps.sh
 
-# Set the environment variables for subsequent builds
-ENV PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
 WORKDIR /src
