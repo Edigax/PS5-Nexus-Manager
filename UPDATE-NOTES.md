@@ -1,4 +1,4 @@
-# Nexus Manager 1.0.1 maintenance candidate
+# Nexus Manager 1.0.0 baseline release
 
 Based on the attached Nexus Manager source, not a live GitHub checkout.
 No CSS, components, images, icons, layouts, or payload styling changed.
@@ -11,7 +11,7 @@ Changes:
 - Builds use npm ci with the supplied lockfile.
 - The release workflow waits for the reusable verification workflow, including existing host, thread-sanitizer, frontend and browser tests.
 - New releases preserve older releases and tags and refuse to overwrite an existing same-version release.
-- MENU_VERSION is bumped from the attached 1.0.0 to 1.0.1. If 1.0.1 already exists on GitHub, choose a higher unused version before publishing.
+- MENU_VERSION is the 1.0.0 baseline. Do not reuse an existing release tag.
 
 Local validation:
 - 17 Node tests passed: payloadStatus and payloadIdentity suites.
