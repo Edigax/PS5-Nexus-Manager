@@ -65,9 +65,9 @@ int main(int argc, char *argv[]) {
     unsigned short port = DEFAULT_PORT;
     pid_t pid;
 
-    syscall(SYS_thr_set_name, -1, "pldmgr.elf");
+    syscall(SYS_thr_set_name, -1, "nexusmgr.elf");
 
-    while ((pid = process_find_pid("pldmgr.elf")) > 0) {
+    while ((pid = process_find_pid("nexusmgr.elf")) > 0) {
         if (kill(pid, SIGKILL)) {
             pldmgr_log("[PLDMGR] kill failed for pid %d\n", pid);
             break;
@@ -132,7 +132,7 @@ int main(int argc, char *argv[]) {
 
     if (NULL == daemon) {
         pldmgr_log("[PLDMGR] Failed to start HTTP daemon!\n");
-        pldmgr_notify("Error: HTTP Server Failed\nPort 8084 may be busy");
+        pldmgr_notify("Error: HTTP Server Failed\nPort 8085 may be busy");
         return 1;
     }
 

@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-self-') as temp:
     header = (ROOT / 'include/pldmgr.h').read_text()
     current = re.search(r'#define MENU_VERSION "([^"]+)"', header)[1]
     official = re.search(r'#define REPOSITORY_SOURCE_URL\s*\\?\s*"([^"]+)"', header)[1]
-    (build / 'pldmgr.h').write_text(header.replace('/data/pldmgr', str(data)))
+    (build / 'pldmgr.h').write_text(header.replace('/data/nexusmgr', str(data)))
     (build / 'assets_cacert_pem.h').write_text('static const unsigned char assets_cacert_pem[]={0};\nstatic const unsigned int assets_cacert_pem_len=0;\n')
     flags = shlex.split(os.environ.get('HOST_CC', 'clang')) + [
         '-std=c11', '-D_DEFAULT_SOURCE', '-g', '-O1', '-Wall', '-Wextra', '-pthread',

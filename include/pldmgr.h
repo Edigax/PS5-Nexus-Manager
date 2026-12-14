@@ -1,7 +1,7 @@
 #pragma once
 
 /* Network Settings */
-#define MENU_PORT 8084
+#define MENU_PORT 8085
 #define ELFLDR_PORT 9021
 
 /* Routes */
@@ -39,12 +39,12 @@
 #define ROUTE_PROCESS_KILL "/process_kill"
 #define ROUTE_HISTORY_LIST "/history_list"
 
-#define MENU_VERSION "1.0.0"
-#define AUTOLOAD_CONFIG_PATH "/data/pldmgr/autoload.txt"
-#define FAVORITES_CONFIG_PATH "/data/pldmgr/favorites.txt"
-#define PLDMGR_CONFIG_PATH "/data/pldmgr/pldmgr_config.txt"
-#define REPOSITORY_CACHE_PATH "/data/pldmgr/repository_cache.json"
-#define PAYLOADS_STORAGE_DIR "/data/pldmgr/payloads"
+#define MENU_VERSION "1.0.1"
+#define AUTOLOAD_CONFIG_PATH "/data/nexusmgr/autoload.txt"
+#define FAVORITES_CONFIG_PATH "/data/nexusmgr/favorites.txt"
+#define PLDMGR_CONFIG_PATH "/data/nexusmgr/pldmgr_config.txt"
+#define REPOSITORY_CACHE_PATH "/data/nexusmgr/repository_cache.json"
+#define PAYLOADS_STORAGE_DIR "/data/nexusmgr/payloads"
 #define REPOSITORY_SOURCE_URL                                                  \
   "https://raw.githubusercontent.com/Edigax/PS5-Nexus-Mirrors/main/payloads_v2.json"
 #define LEGACY_REPOSITORY_SOURCE_URL                                           \
@@ -60,15 +60,15 @@ int pldmgr_server_is_active();
 #include "utils.h"
 
 /* Paths */
-#define BASE_DATA_DIR "/data/pldmgr"
-#define SOURCES_CONFIG_PATH "/data/pldmgr/sources.json"
+#define BASE_DATA_DIR "/data/nexusmgr"
+#define SOURCES_CONFIG_PATH "/data/nexusmgr/sources.json"
 #define MAX_SOURCES 50
 
 /* Scan Locations (Internal + 8 USB ports) */
 static const char *SCAN_DIRS[] = {
-    "/data/pldmgr",     "/mnt/usb0/pldmgr", "/mnt/usb1/pldmgr",
-    "/mnt/usb2/pldmgr", "/mnt/usb3/pldmgr", "/mnt/usb4/pldmgr",
-    "/mnt/usb5/pldmgr", "/mnt/usb6/pldmgr", "/mnt/usb7/pldmgr"};
+    "/data/nexusmgr",     "/mnt/usb0/nexusmgr", "/mnt/usb1/nexusmgr",
+    "/mnt/usb2/nexusmgr", "/mnt/usb3/nexusmgr", "/mnt/usb4/nexusmgr",
+    "/mnt/usb5/nexusmgr", "/mnt/usb6/nexusmgr", "/mnt/usb7/nexusmgr"};
 #define SCAN_DIRS_COUNT 9
 
 /* Messages */

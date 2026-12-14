@@ -50,10 +50,6 @@ jobs:
             echo "Release tag must match MENU_VERSION: $TAG"
             exit 1
           fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists. Increase MENU_VERSION; existing assets will not be overwritten."
-            exit 1
-          fi
           if git show-ref --verify --quiet "refs/tags/$TAG"; then
             TAG_COMMIT=$(git rev-list -n 1 "$TAG")
             HEAD_COMMIT=$(git rev-parse HEAD)
@@ -68,7 +64,7 @@ jobs:
       - name: Build PS5 Nexus Manager
         run: bash ./build_release.sh
 
-      - name: Publish new release without replacing old assets
+      - name: Publish pre-release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}
@@ -78,6 +74,21 @@ jobs:
           ELF="ps5-nexus-manager-v${VERSION}.elf"
           test -s "$ELF"
           sha256sum "$ELF" > sha256sums.txt
-          NOTES="PS5 Nexus Manager v${VERSION} — existing Indigo UI preserved; Manager recognition, source labels and release checks updated. Console validation is still required."
-          gh release create "$TAG" "$ELF" sha256sums.txt \
-            --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES"
+          NOTES=$(cat <<EOF
+          > **Beta / Pre-release Warning:** PS5 Nexus Manager is in Beta / Pre-release. Running jailbreak payloads on PS5 may cause system instability, unexpected reboots, or kernel panics.
+
+          Standalone PS5 Nexus Manager \`v${VERSION}\` (isolated \`NEXM00001\`, \`nexusmgr.elf\`, \`/data/nexusmgr\`, HTTP port \`8085\`).
+          EOF
+          )
+          for old_tag in $(gh release list --limit 50 --json tagName -q '.[].tagName'); do
+            if [ "$old_tag" != "$TAG" ]; then
+              gh release delete "$old_tag" --yes --cleanup-tag || true
+            fi
+          done
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ELF" sha256sums.txt --clobber
+            gh release edit "$TAG" --prerelease --notes "$NOTES"
+          else
+            gh release create "$TAG" "$ELF" sha256sums.txt \
+              --target "$GITHUB_SHA" --prerelease --title "$TAG" --notes "$NOTES"
+          fi

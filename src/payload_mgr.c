@@ -112,7 +112,7 @@ size_t payload_mgr_list_json(char *json_buf, size_t buf_size) {
 
     for (int u = 0; u < 8; u++) {
         char pldmgr_usb[64];
-        snprintf(pldmgr_usb, sizeof(pldmgr_usb), PLDMGR_USB_ROOT_FORMAT "/pldmgr", u);
+        snprintf(pldmgr_usb, sizeof(pldmgr_usb), PLDMGR_USB_ROOT_FORMAT "/nexusmgr", u);
         if (scan_usb_dir(pldmgr_usb, &usb_paths, &usb_count, &usb_cap) != 0) goto scan_failed;
 
         if (scan_usb) {

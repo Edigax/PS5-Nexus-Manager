@@ -27,7 +27,7 @@ def main():
         build = Path(temp)
         storage = build / "data"
         storage.mkdir()
-        (build / "pldmgr.h").write_text((ROOT / "include/pldmgr.h").read_text().replace("/data/pldmgr", str(storage)))
+        (build / "pldmgr.h").write_text((ROOT / "include/pldmgr.h").read_text().replace("/data/nexusmgr", str(storage)))
         (build / "assets_cacert_pem.h").write_text("static const unsigned char assets_cacert_pem[] = {0};\n"
                                                   "static const unsigned int assets_cacert_pem_len = 0;\n")
         # Recording kernel fixture using the SDK-sized names/field offsets.

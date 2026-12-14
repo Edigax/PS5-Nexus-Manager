@@ -121,7 +121,7 @@ static int needs_update(const char *path, const uint8_t *expected_data,
 }
 
 int pldmgr_install_app_if_needed(void) {
-  const char *title_id = "PLDM00001";
+  const char *title_id = "NEXM00001";
   char base_dir[256];
   char param_path[256];
   char icon_path[256];

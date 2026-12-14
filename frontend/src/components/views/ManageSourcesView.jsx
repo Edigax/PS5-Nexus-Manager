@@ -109,10 +109,10 @@ const ManageSourcesView = ({ onBack, ip, addToast, showConfirm }) => {
 
         <div className="glass-card p-10 rounded-ps-3xl border border-white/10 flex flex-col items-center gap-8">
           <div className="bg-white p-6 rounded-3xl">
-            <QRCodeSVG value={`http://${ip}:8084`} size={180} level="M" />
+            <QRCodeSVG value={`http://${ip}:8085`} size={180} level="M" />
           </div>
           <code className="text-white font-mono text-xl font-black opacity-90 italic tracking-tight uppercase">
-            {ip}:8084
+            {ip}:8085
           </code>
           <p className="text-zinc-400 text-center text-lg leading-relaxed max-w-md">
             {t("manage_sources.ps5_description", "Open this address on your phone or PC to manage payload sources.")}

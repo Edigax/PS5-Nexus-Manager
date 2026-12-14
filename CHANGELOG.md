@@ -1,3 +1,7 @@
+## v1.0.1 (Beta / Pre-release)
+
+* Standalone isolation from upstream `itsPLK` tools: dedicated title ID `NEXM00001`, process name `nexusmgr.elf`, HTTP port `8085`, and storage directories (`/data/nexusmgr`, `/mnt/usb*/nexusmgr`) so installing alongside `PLDM00001` no longer collides or triggers PS5 database cache rebuilds.
+
 ## v1.0.0
 
 * Initial **PS5 Nexus Manager** release featuring the flat `#041016` / `#7C86FF` low-memory layout (`zero box-shadow`, `zero backdrop-blur`), framed top header bar (`FEED: NEXUS MIRRORS`), crisp payload cards with `Run` buttons, updated app icons, and default sync wired to `Edigax/PS5-Nexus-Mirrors` (`payloads_v2.json`).

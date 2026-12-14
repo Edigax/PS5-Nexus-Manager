@@ -67,7 +67,7 @@ const ActiveProcessesView = ({ addToast, showConfirm }) => {
   }, [processes, showAll, search])
 
   const handleKill = (proc) => {
-    const isCritical = proc.name === 'pldmgr.elf' || proc.name === 'elfldr.elf';
+    const isCritical = proc.name === 'nexusmgr.elf' || proc.name === 'pldmgr.elf' || proc.name === 'elfldr.elf';
     if (isCritical) {
       addToast(t("active_processes.cannot_kill", "Cannot kill {{name}}", { name: proc.name }), "error")
       return
@@ -162,7 +162,7 @@ const ActiveProcessesView = ({ addToast, showConfirm }) => {
         ) : (
           <div className="grid grid-cols-1 gap-4">
             {filteredProcesses.map((p) => {
-              const critical = p.name === 'pldmgr.elf' || p.name === 'elfldr.elf';
+              const critical = p.name === 'nexusmgr.elf' || p.name === 'pldmgr.elf' || p.name === 'elfldr.elf';
               return (
                 <div key={p.pid} className={cn(
                   "glass-card p-4 md:p-6 rounded-2xl flex flex-row items-center justify-between gap-4 border-white/10 hover:border-ps-blue/20 transition-all bg-white/[0.01]"

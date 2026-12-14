@@ -792,10 +792,10 @@ const StorageHub = ({
         >
           <div className="flex flex-col items-center space-y-4 md:space-y-6 shrink-0">
             <div className="bg-white p-4 md:p-6 rounded-3xl">
-              <QRCodeSVG value={`http://${ip}:8084`} size={isPS5 ? 160 : 120} level="M" />
+              <QRCodeSVG value={`http://${ip}:8085`} size={isPS5 ? 160 : 120} level="M" />
             </div>
             <code className="text-white font-mono text-base md:text-lg font-black opacity-90 italic tracking-tight uppercase">
-              {ip}:8084
+              {ip}:8085
             </code>
           </div>
           <div className="flex-1 space-y-3 md:space-y-4 text-center md:text-left">

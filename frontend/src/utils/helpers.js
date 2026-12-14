@@ -51,7 +51,7 @@ export const isSystemPayload = (filename) => {
   // Match the native is_pldmgr_name prefix rules, not substrings in other names.
   return [
     'ps5-nexus-manager', 'ps5_nexus_manager', 'ps5 nexus manager',
-    'nexus-manager', 'nexus_manager', 'nexus manager', 'nexusmanager',
+    'nexus-manager', 'nexus_manager', 'nexus manager', 'nexusmanager', 'nexusmgr',
     'pldmgr', 'payload-manager', 'payload_manager', 'payload manager', 'payloadmanager',
   ].some((prefix) => name.startsWith(prefix));
 };

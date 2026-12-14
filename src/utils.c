@@ -166,6 +166,7 @@ int is_pldmgr_name(const char *name) {
             strncasecmp(base, "nexus_manager", 13) == 0 ||
             strncasecmp(base, "nexus manager", 13) == 0 ||
             strncasecmp(base, "nexusmanager", 12) == 0 ||
+            strncasecmp(base, "nexusmgr", 8) == 0 ||
             strncasecmp(base, "pldmgr", 6) == 0 ||
             strncasecmp(base, "payload-manager", 15) == 0 ||
             strncasecmp(base, "payload_manager", 15) == 0 ||

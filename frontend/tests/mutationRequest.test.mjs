@@ -56,8 +56,8 @@ for (const [name, nav] of [['missing', undefined], ['rejected', { sendBeacon: ()
   })
 }
 test('mock matches full origins and supports beacons/LAN clients without trusting foreign markers', () => {
-  assert.equal(sameOrigin('http://localhost:8084', 'localhost:8084'), true)
-  assert.equal(sameOrigin('http://[::1]:8084', '[::1]:8084'), true)
+  assert.equal(sameOrigin('http://localhost:8085', 'localhost:8085'), true)
+  assert.equal(sameOrigin('http://[::1]:8085', '[::1]:8085'), true)
   assert.equal(sameOrigin('http://localhost/page', 'localhost', true), true)
   for (const origin of ['null', 'http://localhost.evil', 'http://localhost/path',
     'http://localhost http://evil.invalid', 'https://localhost', 'http://evil@localhost'])

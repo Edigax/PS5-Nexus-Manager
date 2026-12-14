@@ -10,6 +10,7 @@ export const isSystemPayload = (filename) => {
     name.startsWith('nexus_manager') ||
     name.startsWith('nexus manager') ||
     name.startsWith('nexusmanager') ||
+    name.startsWith('nexusmgr') ||
     name.startsWith('pldmgr') ||
     name.startsWith('payload-manager') ||
     name.startsWith('payload_manager') ||

@@ -764,7 +764,7 @@ int slot_validate_payload_path(const char *path, char *out_path, size_t out_size
     for (int i = 0; i < 8 && !allowed; i++) {
         char root[512], library[528];
         snprintf(root, sizeof(root), PLDMGR_USB_ROOT_FORMAT, i);
-        snprintf(library, sizeof(library), "%s/pldmgr", root);
+        snprintf(library, sizeof(library), "%s/nexusmgr", root);
         allowed = canonical_usb_path(resolved, root, library, config_read_bool("SCAN_USB_PAYLOADS", 0));
     }
     if (!allowed || strlen(resolved) >= out_size) return -1;

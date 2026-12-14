@@ -21,7 +21,7 @@ os.environ.setdefault('UBSAN_OPTIONS','halt_on_error=1:print_stacktrace=1')
 checks=0
 with tempfile.TemporaryDirectory(prefix='pldmgr-integrity-') as temp:
     build=Path(temp);data=build/'data';data.mkdir()
-    (build/'pldmgr.h').write_text((ROOT/'include/pldmgr.h').read_text().replace('/data/pldmgr',str(data)))
+    (build/'pldmgr.h').write_text((ROOT/'include/pldmgr.h').read_text().replace('/data/nexusmgr',str(data)))
     def openssl(*params):
         subprocess.run(['openssl',*params],cwd=build,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     openssl('req','-x509','-newkey','rsa:2048','-nodes','-keyout','ca.key','-out','ca.pem','-subj','/CN=Fixture CA','-days','2')

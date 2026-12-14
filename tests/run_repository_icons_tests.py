@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-icons-') as temporary:
     build = Path(temporary)
     storage = build / 'data'
     storage.mkdir()
-    header = (ROOT / 'include/pldmgr.h').read_text().replace('/data/pldmgr', str(storage))
+    header = (ROOT / 'include/pldmgr.h').read_text().replace('/data/nexusmgr', str(storage))
     source = 'https://mirror.invalid/catalog/payloads.json'
     import re
     header = re.sub(r'(#define REPOSITORY_SOURCE_URL\s*\\?\s*)"[^"]+"', lambda m: m[1] + json.dumps(source), header)

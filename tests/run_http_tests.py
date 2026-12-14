@@ -665,7 +665,7 @@ def main():
         storage = build / "data"
         storage.mkdir()
         # Test-only header overlay: production path defaults never point here.
-        header = (ROOT / "include/pldmgr.h").read_text().replace("/data/pldmgr", str(storage))
+        header = (ROOT / "include/pldmgr.h").read_text().replace("/data/nexusmgr", str(storage))
         (build / "pldmgr.h").write_text(header)
         for name, data in [("index_html", "<html>Test</html>"),
                            ("cache_appcache", "CACHE MANIFEST\n"),

@@ -688,7 +688,7 @@ function App() {
         <div className="max-w-lg p-10 bg-ps-surface rounded-xl border border-ps-border">
           <div className="text-7xl font-light text-ps-blue mb-10 font-mono">:(</div>
           <h1 className="text-2xl font-bold mb-4 text-white">{t("app.offline.title", "PS5 Nexus Manager is not running...")}</h1>
-          <p className="text-lg text-zinc-400 leading-relaxed">{t("app.offline.message_1", "Please ensure you have loaded")} <strong>ps5-nexus-manager-v1.0.0.elf</strong> {t("app.offline.message_2", "on your PS5 before launching this application.")}</p>
+          <p className="text-lg text-zinc-400 leading-relaxed">{t("app.offline.message_1", "Please ensure you have loaded")} <strong>ps5-nexus-manager-v1.0.1.elf</strong> {t("app.offline.message_2", "on your PS5 before launching this application.")}</p>
         </div>
       </div>
     )

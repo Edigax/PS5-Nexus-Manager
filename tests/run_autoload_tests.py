@@ -17,7 +17,7 @@ os.environ.setdefault('UBSAN_OPTIONS','halt_on_error=1:print_stacktrace=1')
 os.environ.setdefault('TSAN_OPTIONS','halt_on_error=1')
 with tempfile.TemporaryDirectory(prefix='pldmgr-autoload-') as temp:
     build=Path(temp);storage=build/'data';storage.mkdir()
-    (build/'pldmgr.h').write_text((ROOT/'include/pldmgr.h').read_text().replace('/data/pldmgr',str(storage)))
+    (build/'pldmgr.h').write_text((ROOT/'include/pldmgr.h').read_text().replace('/data/nexusmgr',str(storage)))
     flags=shlex.split(os.environ.get('HOST_CC','clang'))+['-std=c11','-D_DEFAULT_SOURCE','-g','-O1','-Wall','-Wextra','-pthread','-ffunction-sections','-fdata-sections','-I'+str(build),'-Iinclude', '-DPLDMGR_FRONTEND_WAIT_MS=2000', '-DPLDMGR_RETURN_HOME_DELAY_MS=300', '-fno-omit-frame-pointer', '-fsanitize=thread' if args.thread_sanitize else '-fsanitize=address,undefined']
     objects=[]
     for name in ['autoload','config','json_helpers','utils']:
