@@ -62,7 +62,7 @@ def main():
                 # Remove fixture metadata files from discovery without deleting:
                 # rename the scanned local directory into this temporary build.
                 (storage / "payloads/local").rename(build / "saved-slots")
-                for directory, count in [("usb0/pldmgr", 24), ("usb0/pldmgr/nested", 23), ("usb0", 23)]:
+                for directory, count in [("usb0/nexusmgr", 24), ("usb0/nexusmgr/nested", 23), ("usb0", 23)]:
                     path = storage / directory
                     path.mkdir(parents=True, exist_ok=True)
                     for i in range(count): (path / f"test-{i}.elf").write_bytes(b"fixture only")
