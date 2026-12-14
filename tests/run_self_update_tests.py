@@ -116,12 +116,12 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-self-') as temp:
     assert json.loads(run('list'))['self']['pending_version'] == '92.0.0'
     assert run('self', installed) == '0 1 0'
     assert run('launch', installed) == '-1 0 0'
-    usb = build / 'usb0' / 'pldmgr'
+    usb = build / 'usb0' / 'nexusmgr'
     usb.mkdir(parents=True)
     for name in ['pldmgr_v99.0.0.elf', 'payload-manager.bin', 'PAYLOAD_MANAGER.elf',
                  'ps5-nexus-manager-v99.0.0.elf', 'PS5_NEXUS_MANAGER_v99.0.0.elf',
                  'PS5 Nexus Manager.bin', 'nexus-manager.elf', 'nexus_manager.elf',
-                 'Nexus Manager.bin', 'nexusmanager.elf']:
+                 'Nexus Manager.bin', 'nexusmanager.elf', 'nexusmgr.elf']:
         path = usb / name
         path.write_bytes(elf('99.0.0'))
         assert run('guards', name, path) == '-1 -1 -1 -1'

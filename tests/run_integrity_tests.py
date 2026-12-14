@@ -122,8 +122,8 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-integrity-') as temp:
     (library/'escape.elf').symlink_to(outside/'safe.elf');(library/'alias.elf').symlink_to(library/'safe.elf')
     (library/'fake.elf').symlink_to(library/'meta.json');(library/'pldmgr.elf').write_bytes(b'fixture');(library/'self.elf').symlink_to(library/'pldmgr.elf')
     (library/'directory.elf').mkdir();(library/'empty.elf').touch()
-    usb=build/'usb0';(usb/'pldmgr').mkdir(parents=True);(usb/'safe.bin').write_bytes(b'fixture');(usb/'pldmgr/safe.elf').write_bytes(b'fixture')
-    valid=['local/safe','safe.elf',library/'safe.elf',library/'safe.bin',library/'alias.elf',usb/'pldmgr/safe.elf']
+    usb=build/'usb0';(usb/'nexusmgr').mkdir(parents=True);(usb/'safe.bin').write_bytes(b'fixture');(usb/'nexusmgr/safe.elf').write_bytes(b'fixture')
+    valid=['local/safe','safe.elf',library/'safe.elf',library/'safe.bin',library/'alias.elf',usb/'nexusmgr/safe.elf']
     invalid=[library/'meta.json',outside/'safe.elf',lookalike/'safe.elf',library/'escape.elf',library/'fake.elf',library/'pldmgr.elf',library/'self.elf',library/'directory.elf',library/'empty.elf',str(library)+'/../safe/safe.elf','local/../safe','local/safe/meta.json',str(outside)+'/missing/safe.elf',usb/'safe.bin']
     if args.legacy:
         for path in [library/'meta.json',outside/'safe.elf',library/'escape.elf',library/'pldmgr.elf']:
@@ -135,10 +135,10 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-integrity-') as temp:
             rc,sockets,history=run('launch',path);assert rc!=0 and sockets==history==0,path;checks+=1
         for path in invalid[:10]:
             rc,sockets,history=run('direct',path);assert rc!=0 and sockets==history==0,path;checks+=1
-        saved=usb/'saved-library';(usb/'pldmgr').rename(saved);(usb/'pldmgr').symlink_to(outside,target_is_directory=True)
-        for path in [usb/'pldmgr/safe.elf',outside/'safe.elf']:
+        saved=usb/'saved-library';(usb/'nexusmgr').rename(saved);(usb/'nexusmgr').symlink_to(outside,target_is_directory=True)
+        for path in [usb/'nexusmgr/safe.elf',outside/'safe.elf']:
             rc,sockets,history=run('direct',path);assert rc!=0 and sockets==history==0;checks+=1
-        (usb/'pldmgr').unlink();saved.rename(usb/'pldmgr')
+        (usb/'nexusmgr').unlink();saved.rename(usb/'nexusmgr')
         (data/'pldmgr_config.txt').write_text('SCAN_USB_PAYLOADS=1\n')
         assert run('launch',usb/'safe.bin')==[0,1,1];checks+=1
         (build/'usb1').symlink_to(outside,target_is_directory=True)
