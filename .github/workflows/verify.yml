@@ -20,15 +20,19 @@ jobs:
         run: docker run --rm --network=none -v "$GITHUB_WORKSPACE:/src:ro" pldmgr-tests make test-host
 
   shared-state:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install ThreadSanitizer test toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang libcurl4-openssl-dev
       - name: Check concurrent config, sources, history, autoload and logs with ThreadSanitizer
         run: |
-          python3 tests/run_repository_icons_tests.py --thread-sanitize
-          python3 tests/run_config_tests.py --thread-sanitize
-          python3 tests/run_autoload_tests.py --thread-sanitize
-          python3 tests/run_log_stream_tests.py --thread-sanitize
+          setarch "$(uname -m)" -R python3 tests/run_repository_icons_tests.py --thread-sanitize
+          setarch "$(uname -m)" -R python3 tests/run_config_tests.py --thread-sanitize
+          setarch "$(uname -m)" -R python3 tests/run_autoload_tests.py --thread-sanitize
+          setarch "$(uname -m)" -R python3 tests/run_log_stream_tests.py --thread-sanitize
 
   frontend:
     runs-on: ubuntu-latest
