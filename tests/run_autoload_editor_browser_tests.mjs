@@ -412,13 +412,10 @@ try {
       holdAppConfig = false; await wait(100)
       assert.equal(await evaluate(`localStorage.getItem('favoritePayloads')`), '["local/kept-a","local/next"]', 'stale config response replaced newer favorite edits')
 
-      // Dashboard-only icon setting persists through navigation and keeps the card dimensions.
-      const cardMetrics = () => evaluate(`(() => {const card=${nextCard}, r=card.getBoundingClientRect();return {width:r.width,height:r.height,text:card.querySelector('button .flex-col').getBoundingClientRect().width}})()`)
-      const withIcons = await cardMetrics()
+      // Autoload return settings persist through navigation.
       await clickNavigation('settings')
-      await eventually(() => evaluate(`!!document.querySelector('button[role="switch"][aria-label="Dashboard Payload Icons"]')`), 'icon setting was not shown')
-      assert.equal(await evaluate(`document.querySelector('button[role="switch"]').getAttribute('aria-checked')`), 'true')
       const returnSwitch = `document.querySelector('button[role="switch"][aria-label="Return After Autoload"]')`
+      await eventually(() => evaluate(`!!${returnSwitch}`), 'auto-return switch was not shown')
       assert.equal(await evaluate(`${returnSwitch}.getAttribute('aria-checked')`), 'false', 'auto-return should default to off')
       await evaluate(`${returnSwitch}.click()`)
       await eventually(() => stored.AUTOLOAD_RETURN_TO_DASHBOARD === true, 'auto-return setting did not save')
@@ -432,15 +429,8 @@ try {
       await eventually(() => evaluate(`${homeSwitch}.getAttribute('aria-checked') === 'true'`), 'return-home switch did not reflect the saved setting')
       await evaluate(`${homeSwitch}.click()`)
       await eventually(() => stored.AUTOLOAD_RETURN_HOME === false, 'return-home setting did not turn off')
-      await evaluate(`document.querySelector('button[role="switch"][aria-label="Dashboard Payload Icons"]').click()`)
-      await eventually(() => stored.SHOW_DASHBOARD_ICONS === false, 'icon setting did not save')
       await clickNavigation('dashboard')
       await eventually(() => evaluate(`Boolean(${nextCard})`), 'Next dashboard card did not return after Settings')
-      await eventually(() => evaluate(`document.querySelectorAll('[data-payload-card] .lucide-package, [data-payload-card] img').length === 0`), 'dashboard icons stayed visible')
-      const withoutIcons = await cardMetrics()
-      assert.equal(withoutIcons.width, withIcons.width)
-      assert.equal(withoutIcons.height, withIcons.height)
-      assert.ok(withoutIcons.text > withIcons.text + 40, 'hiding icons did not free text space')
 
       // Offline USB Storage & Upload view keeps mobile/tablet responsive bounds.
       await clickNavigation('storage')

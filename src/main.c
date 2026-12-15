@@ -144,10 +144,10 @@ int main(int argc, char *argv[]) {
 
     if (!cfg.auto_browser_open) {
         if (strcmp(current_ip, "unknown") != 0) {
-            pldmgr_notify("Payload Manager v%s\nIP: %s\nPort: %d", MENU_VERSION,
+            pldmgr_notify("PS5 Nexus Manager v%s\nIP: %s\nPort: %d", MENU_VERSION,
                           current_ip, port);
         } else {
-            pldmgr_notify("Payload Manager v%s\nWaiting for Network...", MENU_VERSION);
+            pldmgr_notify("PS5 Nexus Manager v%s\nWaiting for Network...", MENU_VERSION);
         }
     }
 
@@ -188,7 +188,7 @@ int main(int argc, char *argv[]) {
                            current_ip);
             } else {
                 pldmgr_log("[PLDMGR] !!! Failed to restart server after standby!\n");
-                pldmgr_notify("Payload Manager: Server restart failed after standby");
+                pldmgr_notify("PS5 Nexus Manager: Server restart failed after standby");
                 strcpy(current_ip, "unknown");
             }
 
@@ -217,7 +217,7 @@ int main(int argc, char *argv[]) {
                 if (daemon) {
                     strcpy(current_ip, new_ip);
                     pldmgr_log("[PLDMGR] Server restored on %s:%d\n", current_ip, port);
-                    pldmgr_notify("Payload Manager: Service Restored\nIP: %s", current_ip);
+                    pldmgr_notify("PS5 Nexus Manager: Service Restored\nIP: %s", current_ip);
                 } else {
                     pldmgr_log("[PLDMGR] !!! Failed to restore server!\n");
                 }
@@ -240,7 +240,7 @@ int main(int argc, char *argv[]) {
                 } else {
                     pldmgr_log("[PLDMGR] !!! Failed to restart server after "
                                "network loss!\n");
-                    pldmgr_notify("Payload Manager: Server restart failed");
+                    pldmgr_notify("PS5 Nexus Manager: Server restart failed");
                 }
             }
         }

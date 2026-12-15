@@ -33,8 +33,8 @@
 
 ## Setup Instructions
 
-1. Download `ps5-nexus-manager-v1.0.0.elf` from [Releases](https://github.com/Edigax/PS5-Nexus-Manager/releases/latest), **or** run [**PS5 Nexus WebKit**](https://github.com/Edigax/PS5-Nexus-WebKit) / [**PS5 Nexus Y2JB**](https://github.com/Edigax/PS5-Nexus-Y2JB) without an `autoload.txt` config to open it automatically.
-2. When running manually, send `ps5-nexus-manager-v1.0.0.elf` to your jailbroken PS5 via `elfldr` (port `9021`).
+1. Download `ps5-nexus-manager-v1.0.1.elf` from [Releases](https://github.com/Edigax/PS5-Nexus-Manager/releases/latest), **or** run [**PS5 Nexus WebKit**](https://github.com/Edigax/PS5-Nexus-WebKit) / [**PS5 Nexus Y2JB**](https://github.com/Edigax/PS5-Nexus-Y2JB) without an `autoload.txt` config to open it automatically.
+2. When running manually, send `ps5-nexus-manager-v1.0.1.elf` to your jailbroken PS5 via `elfldr` (port `9021`).
 3. Open `http://<ps5-ip>:8085` (or `http://127.0.0.1:8085` on PS5) on any browser on your local network.
 
 ---
