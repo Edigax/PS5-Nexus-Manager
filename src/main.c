@@ -136,10 +136,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    pldmgr_log("[PLDMGR] Server is running. Visit /shutdown to exit.\n");
-
-    /* Try cache refresh */
-    repository_ensure_fresh(0);
+    pldmgr_log("[PLDMGR] Server is running (100%% offline). Visit /shutdown to exit.\n");
 
     /* Startup Notification - Only show if browser autostart is off */
     char current_ip[64] = "unknown";

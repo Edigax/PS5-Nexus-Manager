@@ -8,7 +8,6 @@ import {
   RefreshCw,
   Globe,
   Package,
-  Heart,
   Menu,
   Terminal,
   X,
@@ -25,8 +24,7 @@ import { useRepository } from './contexts/RepositoryContext'
 
 // Utilities
 import { cn, isPS5, isSystemPayload, parsePayloadName, formatSourceTag } from './utils/helpers'
-import { slug } from './utils/versions'
-import { resolveSourceDisplayName, isOfficialSource } from './utils/payloadStatus'
+import { isOfficialSource } from './utils/payloadStatus'
 
 // UI Components
 import Toast from './components/ui/Toast'
@@ -42,11 +40,9 @@ import ErrorBoundary from './components/ui/ErrorBoundary'
 import StorageHub from './components/views/StorageHub'
 import AutoloadView from './components/views/AutoloadView'
 import SettingsView from './components/views/SettingsView'
-import DonateView from './components/views/DonateView'
 import AutoloadOverlay from './components/views/AutoloadOverlay'
 import MoveFromUsbView from './components/views/MoveFromUsbView'
 import LogViewer from './components/views/LogViewer'
-import ManageSourcesView from './components/views/ManageSourcesView'
 import ActiveProcessesView from './components/views/ActiveProcessesView'
 import { useHistoryNavigation, getRouteFromHash } from './hooks/useHistoryNavigation'
 
@@ -54,14 +50,10 @@ let toastSeq = 0
 
 function App() {
   const { t } = useTranslation();
-  const { getRepoEntry, findRepoEntryById, fetchRemote, clearCache, sources } = useRepository()
+  const { getRepoEntry, findRepoEntryById } = useRepository()
   const [items, setItems] = useState([])
-  const [selfUpdate, setSelfUpdate] = useState(null)
   const [usbPayloads, setUsbPayloads] = useState([])
   const [uploadConflictModal, setUploadConflictModal] = useState({ show: false, file: null, folderName: '' })
-  const [conflictPrompt, setConflictPrompt] = useState(null)
-  const [externalLinkUrl, setExternalLinkUrl] = useState(null)
-  const [installingPayloadId, setInstallingPayloadId] = useState(null)
   const [view, setView] = useState(() => {
     if (typeof window !== 'undefined' && window.location?.hash) {
       const route = getRouteFromHash(window.location.hash)
@@ -123,9 +115,8 @@ function App() {
   })
   const [storageScrollTarget, setStorageScrollTarget] = useState(null)
   const [showLogs, setShowLogs] = useState(false)
-  const payloadMeta = useMemo(() => ({}), [])
 
-  const { navigate, handleSelectPayload, handleClosePayload } = useHistoryNavigation({
+  const { navigate } = useHistoryNavigation({
     view,
     setView,
     confirmModal,
@@ -146,10 +137,6 @@ function App() {
     setDelayModal: setAutoloadDelayModal,
     uploadConflictModal,
     setUploadConflictModal,
-    conflictPrompt,
-    setConflictPrompt,
-    externalLinkUrl,
-    setExternalLinkUrl,
   })
   const [favoritePayloads, setFavoritePayloads] = useState(() => {
     try {
@@ -334,7 +321,6 @@ function App() {
     if (data?.items || data?.payloads) {
       const rawItems = data.items || []
       setItems(rawItems)
-      setSelfUpdate(data.self || null)
 
       const rawUsb = data.usb || (data.payloads ? data.payloads.filter(p => p.startsWith('/mnt/usb')) : [])
       setUsbPayloads(rawUsb)
@@ -512,73 +498,6 @@ function App() {
     setTimeout(() => setDownloadModal({ show: false }), 800)
   }
 
-  const handleInstall = async (p, sourceId, repoUrl, options = {}) => {
-    performInstall(p, sourceId, repoUrl, options)
-  }
-
-  const performInstall = async (p, sourceId, repoUrl, options = {}) => {
-    setConfirmModal({ show: false })
-    const displayName = p.name || p.filename
-    const payloadId = p.id || slug(p.name || p.filename)
-    setInstallingPayloadId(payloadId)
-    setDownloadModal({ show: true, name: displayName, progress: 10 })
-    try {
-      setDownloadModal((prev) => ({ ...prev, progress: 30 }))
-      let url = `/repository_install?id=${encodeURIComponent(payloadId)}`
-      if (repoUrl) url += `&source_url=${encodeURIComponent(repoUrl)}`
-      if (options.mode) url += `&mode=${encodeURIComponent(options.mode)}`
-      if (options.replaceSlot) url += `&replace_slot=${encodeURIComponent(options.replaceSlot)}`
-
-      const res = await mutationFetch(url)
-      setDownloadModal((prev) => ({ ...prev, progress: 80 }))
-
-      const data = await res.json().catch(() => null)
-      if (res.ok && data?.ok) {
-        setDownloadModal((prev) => ({ ...prev, progress: 100 }))
-        addToast(
-          data.self_update ? t("app.toasts.self_update_downloaded", "Update downloaded — applies on next start") : t("app.toasts.payload_installed", "{{fileName}} installed", {
-            fileName: displayName,
-          })
-        )
-        await refreshPayloads()
-        if (data.refreshed) {
-          fetchRemote(true)
-        }
-      } else if (data?.conflict) {
-        setDownloadModal({ show: false, name: '', progress: 0 })
-        const conflict = data.conflict
-        const thisRepoName = resolveSourceDisplayName({ source_url: repoUrl }, sources)
-        setConfirmModal({
-          show: true,
-          title: t("storage_hub.conflict_title", "Payload Conflict"),
-          message: t(
-            "storage_hub.conflict_message",
-            "\"{{name}}\" is already installed from {{otherSource}} ({{version}}). Install from {{thisSource}} too?",
-            {
-              name: displayName,
-              otherSource: resolveSourceDisplayName(conflict, sources),
-              version: conflict.version || "",
-              thisSource: thisRepoName,
-            }
-          ),
-          onConfirm: () =>
-            performInstall(p, sourceId, repoUrl, {
-              mode: 'replace',
-              replaceSlot: conflict.slot,
-            }),
-        })
-        return
-      } else {
-        throw new Error(data?.message || t("app.toasts.install_failed", "Installation failed"))
-      }
-    } catch (e) {
-      addToast(e.message || t("app.toasts.install_failed", "Installation failed"), 'error')
-    } finally {
-      setInstallingPayloadId(null)
-    }
-    setTimeout(() => setDownloadModal({ show: false }), 800)
-  }
-
   const handleImportFromUsb = (path) => {
     setMoveFromUsbPath(path)
     navigate('move_from_usb', { path })
@@ -688,7 +607,7 @@ function App() {
         <div className="max-w-lg p-10 bg-ps-surface rounded-xl border border-ps-border">
           <div className="text-7xl font-light text-ps-blue mb-10 font-mono">:(</div>
           <h1 className="text-2xl font-bold mb-4 text-white">{t("app.offline.title", "PS5 Nexus Manager is not running...")}</h1>
-          <p className="text-lg text-zinc-400 leading-relaxed">{t("app.offline.message_1", "Please ensure you have loaded")} <strong>ps5-nexus-manager-v1.0.1.elf</strong> {t("app.offline.message_2", "on your PS5 before launching this application.")}</p>
+          <p className="text-lg text-zinc-400 leading-relaxed">{t("app.offline.message_1", "Please ensure you have loaded")} <strong>ps5-nexus-manager-v1.0.0.elf</strong> {t("app.offline.message_2", "on your PS5 before launching this application.")}</p>
         </div>
       </div>
     )
@@ -804,7 +723,7 @@ function App() {
             PS5 • {ip && ip !== '0.0.0.0' ? ip : 'READY'}
           </span>
           <span className="font-mono text-[11px] font-bold text-ps-blue bg-ps-black border border-ps-border px-2.5 py-1 rounded">
-            FEED: NEXUS MIRRORS
+            100% OFFLINE
           </span>
         </div>
       </header>
@@ -821,24 +740,11 @@ function App() {
         <div className="p-4 flex flex-col h-full justify-between">
           <nav className="flex-1 space-y-1">
             <NavButton route="dashboard" sidebar sidebarExpanded={sidebarExpanded} active={view === 'dashboard'} onClick={() => navigate('dashboard')} icon={LayoutDashboard} label={t("app.nav.dashboard", "All Payloads")} />
-            <NavButton route="storage" sidebar sidebarExpanded={sidebarExpanded} active={view === 'storage'} onClick={() => navigate('storage')} icon={Database} label={t("app.nav.storage", "Get Payloads")} />
+            <NavButton route="storage" sidebar sidebarExpanded={sidebarExpanded} active={view === 'storage'} onClick={() => navigate('storage')} icon={Database} label={t("storage_hub.usb_storage_title", "USB Storage")} />
             <NavButton route="autoload" sidebar sidebarExpanded={sidebarExpanded} active={view === 'autoload'} onClick={() => navigate('autoload')} icon={RefreshCw} label={t("app.nav.autoload", "Autoload")} />
             <NavButton route="processes" sidebar sidebarExpanded={sidebarExpanded} active={view === 'processes'} onClick={() => navigate('processes')} icon={Cpu} label={t("app.nav.processes", "Processes")} />
             <NavButton route="settings" sidebar sidebarExpanded={sidebarExpanded} active={view === 'settings'} onClick={() => navigate('settings')} icon={Settings} label={t("app.nav.settings", "Settings")} />
           </nav>
-
-          <div className="pt-4 border-t border-ps-border/60">
-            <NavButton
-              sidebar
-              sidebarExpanded={sidebarExpanded}
-              active={view === 'donate'}
-              onClick={() => navigate('donate')}
-              icon={Heart}
-              label={t("app.nav.donate", "Donate")}
-              className={view === 'donate' ? "bg-red-600" : "text-red-400 hover:bg-red-600/10"}
-              isDonate
-            />
-          </div>
         </div>
       </aside>
 
@@ -848,19 +754,10 @@ function App() {
         isPS5 ? "hidden" : "md:hidden"
       )}>
         <NavButton route="dashboard" active={view === 'dashboard'} onClick={() => navigate('dashboard')} icon={LayoutDashboard} label={t("app.nav.dashboard", "All Payloads")} mobileLabel={t("app.nav.home_mobile", "Home")} />
-        <NavButton route="storage" showSeparator active={view === 'storage'} onClick={() => navigate('storage')} icon={Database} label={t("app.nav.storage", "Get Payloads")} mobileLabel={t("app.nav.manage_mobile", "Get")} />
+        <NavButton route="storage" showSeparator active={view === 'storage'} onClick={() => navigate('storage')} icon={Database} label={t("storage_hub.usb_storage_title", "USB Storage")} mobileLabel={t("move_usb.title_1", "Import")} />
         <NavButton route="autoload" showSeparator active={view === 'autoload'} onClick={() => navigate('autoload')} icon={RefreshCw} label={t("app.nav.autoload", "Autoload")} mobileLabel={t("app.nav.auto_mobile", "Auto")} />
         <NavButton route="processes" showSeparator active={view === 'processes'} onClick={() => navigate('processes')} icon={Cpu} label={t("app.nav.processes", "Processes")} mobileLabel={t("app.nav.processes_mobile", "Processes")} />
         <NavButton route="settings" showSeparator active={view === 'settings'} onClick={() => navigate('settings')} icon={Settings} label={t("app.nav.settings", "Settings")} mobileLabel={t("app.nav.settings", "Settings")} />
-        <NavButton
-          showSeparator
-          active={view === 'donate'}
-          onClick={() => navigate('donate')}
-          icon={Heart}
-          label={t("app.nav.donate", "Donate")}
-          mobileLabel={t("app.nav.donate", "Donate")}
-          isDonate
-        />
       </nav>
 
       {/* MAIN CONTENT AREA */}
@@ -1040,9 +937,9 @@ function App() {
                       <Package className="w-16 h-16 text-white/10" />
                       <div className="text-center">
                         <p className="text-white font-extrabold tracking-tight text-2xl">{t("app.dashboard.empty.title", "Empty Library")}</p>
-                        <p className="text-zinc-500 font-medium">{t("app.dashboard.empty.message", "Add payloads from the Cloud Hub to get started.")}</p>
+                        <p className="text-zinc-500 font-medium">{t("storage_hub.remote_management_desc", "Access this dashboard from your computer or phone to manage and upload payloads directly from your local network.")}</p>
                       </div>
-                      <button onClick={() => { setStorageScrollTarget('cloud-repository'); navigate('storage'); }} className="px-8 py-3 bg-ps-blue text-white rounded-xl font-bold tracking-tight">{t("app.dashboard.empty.button", "Open Repository")}</button>
+                      <button onClick={() => { setStorageScrollTarget(null); navigate('storage'); }} className="px-8 py-3 bg-ps-blue text-white rounded-xl font-bold tracking-tight">{t("storage_hub.upload_btn", "Upload ELF Payload")}</button>
                     </div>
                   </div>
                 ) : (
@@ -1077,26 +974,13 @@ function App() {
 
           {view === 'storage' && (
             <StorageHub
-              items={items}
-              self={selfUpdate}
               payloads={payloads}
-              payloadMeta={payloadMeta}
-              onInstall={handleInstall}
-              onDelete={handleDelete}
               onUpload={handleUpload}
               onImportFromUsb={handleImportFromUsb}
               config={config}
               ip={ip}
               scrollTarget={storageScrollTarget}
               onClearScrollTarget={() => setStorageScrollTarget(null)}
-              selectedPayload={selectedPayload}
-              onSelectPayload={handleSelectPayload}
-              onClosePayload={handleClosePayload}
-              conflictPrompt={conflictPrompt}
-              setConflictPrompt={setConflictPrompt}
-              externalLinkUrl={externalLinkUrl}
-              setExternalLinkUrl={setExternalLinkUrl}
-              installingPayloadId={installingPayloadId}
             />
           )}
 
@@ -1133,22 +1017,7 @@ function App() {
             <SettingsView
               config={config}
               onSaveConfig={handleSaveConfig}
-              isPS5={isPS5}
-              logs={logs}
-              setLogs={setLogs}
-              showLogs={showLogs}
               setShowLogs={setShowLogs}
-              onNavigate={(v) => navigate(v)}
-              onClearCache={clearCache}
-            />
-          )}
-
-          {view === 'sources' && (
-            <ManageSourcesView
-              onBack={() => navigate('settings')}
-              ip={ip}
-              addToast={addToast}
-              showConfirm={showConfirm}
             />
           )}
 
@@ -1159,8 +1028,6 @@ function App() {
               showConfirm={showConfirm}
             />
           )}
-
-          {view === 'donate' && <DonateView />}
           </ErrorBoundary>
         </main>
       </div>

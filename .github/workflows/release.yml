@@ -64,7 +64,7 @@ jobs:
       - name: Build PS5 Nexus Manager
         run: bash ./build_release.sh
 
-      - name: Publish pre-release
+      - name: Publish official release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}
@@ -75,9 +75,9 @@ jobs:
           test -s "$ELF"
           sha256sum "$ELF" > sha256sums.txt
           NOTES=$(cat <<EOF
-          > **Beta / Pre-release Warning:** PS5 Nexus Manager is in Beta / Pre-release. Running jailbreak payloads on PS5 may cause system instability, unexpected reboots, or kernel panics.
+          > **Testing Disclaimer:** Please test carefully on your target firmware before relying on this build. Running jailbreak payloads on PS5 interacts with low-level kernel and system services and may cause system instability or unexpected reboots.
 
-          Standalone PS5 Nexus Manager \`v${VERSION}\` (isolated \`NEXM00001\`, \`nexusmgr.elf\`, \`/data/nexusmgr\`, HTTP port \`8085\`).
+          PS5 Nexus Manager \`v${VERSION}\` — 100% offline standalone payload manager (\`NEXM00001\`, \`nexusmgr.elf\`, \`/data/nexusmgr\`, HTTP port \`8085\`) with all online repository/update/donate components removed to keep your console completely disconnected and safe from accidental updates.
           EOF
           )
           for old_tag in $(gh release list --limit 50 --json tagName -q '.[].tagName'); do
@@ -87,8 +87,8 @@ jobs:
           done
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ELF" sha256sums.txt --clobber
-            gh release edit "$TAG" --prerelease --notes "$NOTES"
+            gh release edit "$TAG" --prerelease=false --notes "$NOTES"
           else
             gh release create "$TAG" "$ELF" sha256sums.txt \
-              --target "$GITHUB_SHA" --prerelease --title "$TAG" --notes "$NOTES"
+              --target "$GITHUB_SHA" --title "$TAG" --notes "$NOTES"
           fi

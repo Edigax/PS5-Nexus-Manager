@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Terminal, ChevronRight, Globe, Languages, Plug } from 'lucide-react'
+import { Terminal, ChevronRight, Languages, Plug } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../utils/helpers'
 import { LANGUAGE_NAMES } from '../../utils/localeSupport'
@@ -41,7 +41,7 @@ const SettingRow = ({ title, description, children, icon: Icon, vertical }) => (
   </div>
 )
 
-const SettingsView = ({ config, onSaveConfig, setShowLogs, onNavigate, onClearCache }) => {
+const SettingsView = ({ config, onSaveConfig, setShowLogs }) => {
   const { t, i18n } = useTranslation()
   const showDashboardIcons = config.SHOW_DASHBOARD_ICONS !== false
   const autoOpen = config.AUTO_BROWSER_OPEN !== false
@@ -50,24 +50,8 @@ const SettingsView = ({ config, onSaveConfig, setShowLogs, onNavigate, onClearCa
   const autoloadReturn = config.AUTOLOAD_RETURN_TO_DASHBOARD === true
   const autoloadReturnHome = config.AUTOLOAD_RETURN_HOME === true
   const autoloadDelay = config.AUTOLOAD_DELAY ?? 5
-  const multiSources = config.MULTI_SOURCES_ENABLED === true
-  // On unless the user turned it off (older configs have no value yet).
   const payloadApi = config.PAYLOAD_API_ENABLED !== false
   const [followBrowserLanguage, setFollowBrowserLanguage] = useState(isFollowingBrowserLanguage)
-
-  const [clearingCache, setClearingCache] = useState(false)
-  const [cacheMessage, setCacheMessage] = useState('')
-  const handleClearCache = async () => {
-    if (clearingCache) return
-    setClearingCache(true)
-    setCacheMessage('')
-    try {
-      await onClearCache()
-      setCacheMessage(t('settings.cache_cleared', 'Repository cache cleared.'))
-    } catch {
-      setCacheMessage(t('settings.cache_failed', 'Could not clear repository cache.'))
-    } finally { setClearingCache(false) }
-  }
 
   const getLanguageDisplayName = lang => LANGUAGE_NAMES[lang] || lang;
 
@@ -298,36 +282,6 @@ const SettingsView = ({ config, onSaveConfig, setShowLogs, onNavigate, onClearCa
               ))}
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Multi-Source */}
-      <section className="space-y-8">
-        <h3 className="label-caps !text-ps-blue !opacity-100 flex items-center space-x-4 text-xl tracking-[0.2em]">
-          <Globe className="w-6 h-6" />
-          <span>{t("settings.sources_title", "Payload Sources")}</span>
-        </h3>
-
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <SettingRow
-            title={t("settings.multi_sources_title", "Multiple Payload Sources")}
-            description={t("settings.multi_sources_desc", "Enable third-party payload repositories. Payloads from multiple sources are grouped by catalog in the Manage tab.")}
-            icon={Globe}
-          >
-            <button
-              onClick={() => onSaveConfig({ MULTI_SOURCES_ENABLED: !multiSources })}
-              className={cn(
-                "w-14 h-7 md:w-20 md:h-10 rounded-full transition-all relative p-1 md:p-1.5",
-                multiSources ? "bg-ps-blue" : "bg-white/10"
-              )}
-            >
-              <div className={cn(
-                "w-5 h-5 md:w-7 md:h-7 bg-white rounded-full transition-all",
-                multiSources ? "translate-x-7 md:translate-x-10" : "translate-x-0"
-              )} />
-            </button>
-          </SettingRow>
-
           <SettingRow
             title={t("settings.payload_api_title", "Payload API")}
             description={t("settings.payload_api_desc", "Lets other payloads check for and install their own updates, and start installed payloads. Anyone on your local network can use it.")}
@@ -346,42 +300,6 @@ const SettingsView = ({ config, onSaveConfig, setShowLogs, onNavigate, onClearCa
               )} />
             </button>
           </SettingRow>
-
-          <SettingRow
-            title={t('settings.cache_title', 'Repository Cache')}
-            description={t('settings.cache_desc', 'Clear downloaded catalogs and icons, then fetch fresh copies. Installed payloads and your settings are preserved.')}
-            icon={Globe}
-            vertical
-          >
-            <button onClick={handleClearCache} disabled={clearingCache}
-              className="px-5 py-3 rounded-xl bg-white/10 hover:bg-ps-blue/20 disabled:opacity-50 font-bold">
-              {clearingCache ? t('settings.cache_clearing', 'Clearing…') : t('settings.cache_clear', 'Clear Cache')}
-            </button>
-            {cacheMessage && <p role="status" className="mt-3 text-sm text-zinc-400">{cacheMessage}</p>}
-          </SettingRow>
-
-          {multiSources && (
-            <button
-              onClick={() => onNavigate('sources')}
-              className="group w-full text-left grid grid-cols-[1fr_auto] md:flex md:items-center md:justify-between p-5 md:p-8 bg-white/[0.03] rounded-3xl border border-white/10 hover:border-ps-blue/50 hover:bg-ps-blue/5 transition-all gap-x-4 gap-y-3 md:gap-6"
-            >
-              <div className="flex items-start md:items-center space-x-4 md:space-x-6 min-w-0 col-span-1">
-                <div className="p-3 md:p-4 bg-white/5 rounded-2xl group-hover:bg-ps-blue/10 transition-colors shrink-0">
-                  <Globe className="w-5 h-5 md:w-6 md:h-6 text-zinc-500 group-hover:text-ps-blue transition-colors" />
-                </div>
-                <div className="space-y-1 min-w-0">
-                  <p className="font-bold text-white uppercase text-base md:text-lg tracking-tight leading-tight">{t("settings.manage_sources_title", "Manage Sources")}</p>
-                  <p className="hidden md:!block text-sm text-zinc-500 max-w-md leading-relaxed">{t("settings.manage_sources_desc", "Add, remove, or reorder your payload repositories.")}</p>
-                </div>
-              </div>
-              <div className="shrink-0 col-start-2 row-start-1 md:ml-8 self-center md:self-auto">
-                <ChevronRight className="w-6 h-6 md:w-8 md:h-8 text-zinc-700 group-hover:text-ps-blue group-hover:translate-x-2 transition-all" />
-              </div>
-              <p className="md:hidden col-span-2 text-xs text-zinc-500 leading-relaxed">
-                {t("settings.manage_sources_desc", "Add, remove, or reorder your payload repositories.")}
-              </p>
-            </button>
-          )}
         </div>
       </section>
 

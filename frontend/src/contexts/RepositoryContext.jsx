@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo, useRef } from 'react';
 import { slug } from '../utils/versions';
 import { createRepositoryIconCache } from '../utils/repositoryIcons';
 import { normalizeUrl } from '../utils/payloadStatus';
@@ -12,7 +12,7 @@ export const useRepository = () => useContext(RepositoryContext);
 
 export const RepositoryProvider = ({ children }) => {
   const [iconCache] = useState(() => createRepositoryIconCache(apiFetch));
-  const [repoData, setRepoData] = useState(() => iconCache.restore());
+  const [repoData, setRepoData] = useState(() => iconCache.restore() || { sources: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
@@ -54,12 +54,7 @@ export const RepositoryProvider = ({ children }) => {
     await fetchRemote();
   }, [fetchRemote, iconCache]);
 
-  // Fetch once on mount
-  useEffect(() => {
-    // Show the saved catalog immediately, but always refresh it on opening.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchRemote();
-  }, [fetchRemote]);
+  // Offline-only build: never auto-fetch external repositories on mount.
 
   // Normalized sources list
   const sources = useMemo(() => {

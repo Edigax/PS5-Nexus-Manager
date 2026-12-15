@@ -457,46 +457,15 @@ try {
       assert.equal(withoutIcons.height, withIcons.height)
       assert.ok(withoutIcons.text > withIcons.text + 40, 'hiding icons did not free text space')
 
-      // Actual App details: wide README content stays inside its own scrollers; removal uses the installed slot.
+      // Offline USB Storage & Upload view keeps mobile/tablet responsive bounds.
       await clickNavigation('storage')
-      await eventually(() => evaluate(`!!document.querySelector('#cloud-repository')`), 'repository did not open')
-      await eventually(() => evaluate(`document.querySelector('#cloud-repository img')?.naturalWidth > 0`), 'dashboard preference hid repository icons')
+      await eventually(() => evaluate(`!!document.querySelector('#usb-storage')`), 'usb storage did not open')
       for (const width of [320, 390, 768]) {
         await rpc('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: false }, sessionId)
-        for (const searching of [false, true]) {
-          if (searching) await click('Search payloads by name or description...')
-          await wait(50)
-          assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, `repository toolbar overflowed at ${width}px`)
-          assert.equal(await evaluate(`(() => {const upload=document.querySelector('label[title="Upload ELF Payload"]'), r=upload.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth && r.width>0})()`), true, 'upload was outside the portrait viewport')
-          if (searching) await click('Close')
-        }
-      }
-      await evaluate(`Array.from(document.querySelectorAll('#cloud-repository button')).find(b => b.textContent.includes('Example Payload')).click()`)
-      await eventually(() => pendingReadmes.length > 0, 'details README request did not start')
-      assert.equal(await hasButton('Remove Payload'), true)
-      assert.equal(await hasButton('Reinstall'), false)
-      await rpc('Emulation.setDeviceMetricsOverride', { width: 900, height: 800, deviceScaleFactor: 1, mobile: false }, sessionId)
-      await wait(50)
-      assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, 'details overflowed before README')
-      const readme = '# Wide README\n\n```\n' + 'long_code_line_'.repeat(200) + '\n```\n\n| Name | Value |\n| --- | --- |\n| ' + 'wide_table_cell_'.repeat(100) + ' | content |'
-      readmeText = readme
-      for (const response of pendingReadmes.splice(0)) response.end(readme)
-      await eventually(() => evaluate(`document.body.textContent.includes('Wide README')`), 'README did not render')
-      for (const width of [900, 768, 390]) {
-        await rpc('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: false }, sessionId)
         await wait(50)
-        assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth && document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth`), true, `README widened the page at ${width}px`)
-        assert.equal(await evaluate(`document.querySelector('.markdown-body pre').scrollWidth > document.querySelector('.markdown-body pre').clientWidth`), true, 'wide code should scroll within the README')
+        assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true, `storage toolbar overflowed at ${width}px`)
+        assert.equal(await evaluate(`(() => {const upload=document.querySelector('label[title="Upload ELF Payload"]'), r=upload.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth && r.width>0})()`), true, 'upload was outside the portrait viewport')
       }
-      await clickText('Remove Payload')
-      await eventually(() => evaluate(`document.body.textContent.includes('Are you sure you want to remove Example Payload?')`), 'remove did not request confirmation')
-      assert.equal(deletedSlots.length, 0, 'remove ran before confirmation')
-      await clickText('Confirm')
-      await eventually(() => deletedSlots.length === 1, 'confirmed removal did not reach the server')
-      assert.equal(deletedSlots[0], 'repo/demo@bbabc123')
-      await eventually(() => hasButton('Install'), 'details did not update after removal')
-      assert.equal(await hasButton('Remove Payload'), false)
-      await clickText('Back to Repository')
       const invalidUpload = () => evaluate(`(() => {const input=document.querySelector('input[type="file"]'), transfer=new DataTransfer(); transfer.items.add(new File(['invalid'],'invalid.txt',{type:'text/plain'})); input.files=transfer.files; input.dispatchEvent(new Event('change',{bubbles:true}));})()`)
       for (let i = 0; i < 3; i++) await invalidUpload()
       await eventually(() => evaluate(`document.querySelectorAll('[data-toast-container] [role="alert"]').length === 3`), 'notification burst did not render')
