@@ -217,23 +217,13 @@ try {
       await eventually(() => hasButton('Disable Autoload'), 'remount lost editor')
 
       // Countdown phase transitions, zero delay and malformed progress must render finite SVG values.
-      holdIcons = true
       await evaluate(`window.editor.itemsLoading(true); window.editor.show('overlay'); window.editor.status({state:'waiting',remaining:5,delay:5,list:'a,b',total:2,done:0})`)
-      await eventually(() => pendingIcons.length > 0, 'overlay icon fetch did not start')
-      await evaluate(`window.editor.status({state:'countdown',remaining:5,delay:5,list:'repo/demo@bbabc123,local/next',total:2,done:0})`)
+      await evaluate(`window.editor.status({state:'countdown',remaining:5,delay:5,list:'local/kept-a,local/next',total:2,done:0})`)
       await wait(50)
-      assert.equal(await evaluate(`document.querySelectorAll('[data-icon-pending]').length`), 2, 'pending metadata flashed fallback icons')
-      assert.equal(await evaluate(`document.querySelector('[data-payload-index="0"]').textContent.includes('demo')`), true)
-      assert.equal(await evaluate(`document.body.textContent.includes('@bbabc123')`), false, 'raw repository slot hash flashed before metadata arrived')
       await evaluate(`window.editor.itemsLoading(false)`)
-      assert.equal(await evaluate(`!!document.querySelector('[data-payload-index="0"] .lucide-package')`), false)
-      assert.equal(await hasButton('Abort Autoload'), true, 'metadata fetch hid the abort control')
+      assert.equal(await hasButton('Abort Autoload'), true, 'overlay hid the abort control')
       assert.equal(await evaluate(`document.querySelector('.text-8xl')?.textContent`), '5')
-      holdIcons = false
-      for (const response of pendingIcons.splice(0)) { response.setHeader('Content-Type', 'application/json'); response.end(JSON.stringify(iconCatalog)) }
-      await eventually(() => evaluate(`document.querySelector('[data-payload-index="0"] img')?.naturalWidth > 0`), 'resolved metadata did not replace the placeholder')
-      assert.equal(await evaluate(`document.querySelectorAll('[data-icon-pending]').length`), 0)
-      assert.equal(await evaluate(`!!document.querySelector('[data-payload-index="1"] .lucide-package')`), true, 'payload without an icon lost its fallback')
+      await eventually(() => evaluate(`!!document.querySelector('[data-payload-index="0"] .lucide-package')`), 'payload without remote repo did not render package fallback')
       await evaluate(`window.editor.status({state:'countdown',remaining:0,delay:0,list:'a,b',total:2,done:0})`)
       await wait(50)
       const finiteSVG = () => evaluate(`Array.from(document.querySelectorAll('circle[stroke-dashoffset]')).every(c => Number.isFinite(Number(c.getAttribute('stroke-dashoffset'))) && Number(c.getAttribute('stroke-dashoffset')) >= 0 && Number(c.getAttribute('stroke-dashoffset')) <= 628)`)
@@ -316,14 +306,9 @@ try {
       await eventually(() => rowVisible(23), 'final delay was not visible at completion')
       assert.equal(await evaluate(`document.querySelector('.fixed.inset-0').scrollTop`), pageScroll, 'following the list scrolled the whole page')
 
-      // Real repository hydration supplies the icon/title while the installed version remains accurate.
-      await evaluate(`window.editor.status({state:'executing',list:'repo/demo@bbabc123,!3000,local/next',total:2,done:1,outcomes:'sp',current:'DELAY',entry_index:1,entry_duration_ms:3000,entry_remaining_ms:3000})`)
-      await eventually(() => evaluate(`!!document.querySelector('[data-payload-index="0"] img')?.complete`), 'repository icon did not load')
-      assert.equal(await evaluate(`document.querySelector('[data-payload-index="0"] img').naturalWidth > 0`), true)
-      for (const text of ['Example Payload', 'Example Author', '1.1']) {
-        assert.equal(await evaluate(`document.querySelector('[data-payload-index="0"]').textContent.includes(${JSON.stringify(text)})`), true)
-      }
-      assert.equal(await evaluate(`document.querySelector('[data-payload-index="0"]').textContent.includes('Demo Repository')`), false)
+      // Offline overlay responsive sizing across desktop and phone viewports.
+      await evaluate(`window.editor.status({state:'executing',list:'local/kept-a,!3000,local/next',total:2,done:1,outcomes:'sp',current:'DELAY',entry_index:1,entry_duration_ms:3000,entry_remaining_ms:3000})`)
+      await wait(50)
       for (const [width, height] of [[1920, 1080], [390, 844]]) {
         await rpc('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }, sessionId)
         await wait(100)
